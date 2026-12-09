@@ -1,0 +1,59 @@
+name: Day-3 Piece-4 CI
+
+# Runs ONLY when something inside day-3/Piece-4 (or this file) changes.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "day-3/Piece-4/**"
+      - ".github/workflows/day3-piece4-ci.yml"
+  pull_request:
+    paths:
+      - "day-3/Piece-4/**"
+      - ".github/workflows/day3-piece4-ci.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: day3-piece4-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  piece4-tests:
+    name: Piece-4 unit + integration tests
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: day-3/Piece-4
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      # Fast, isolated tests first (xUnit + FluentAssertions + NSubstitute, fake clock, in-memory SQLite).
+      - name: Unit tests
+        run: >
+          dotnet test Quotes.Tests.Unit/Quotes.Tests.Unit.csproj
+          --configuration Release
+          --logger "trx;LogFileName=unit.trx"
+          --results-directory test-results
+
+      # Whole app over HTTP (dual auth, policies, refresh rotation). No secrets needed.
+      - name: Integration tests
+        run: >
+          dotnet test QuotesApi.Tests/QuotesApi.Tests.csproj
+          --configuration Release
+          --logger "trx;LogFileName=integration.trx"
+          --results-directory test-results
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: day3-piece4-test-results
+          path: day-3/Piece-4/test-results/*.trx

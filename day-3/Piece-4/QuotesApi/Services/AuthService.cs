@@ -1,0 +1,333 @@
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
+using System.Security.Cryptography;
+using System.Text;
+using Microsoft.AspNetCore.WebUtilities;
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+using QuotesApi.Auth;
+using QuotesApi.Data;
+using QuotesApi.DTOs;
+using QuotesApi.Models;
+
+namespace QuotesApi.Services;
+
+public sealed class AuthService(
+    QuotesDbContext dbContext,
+    JwtSettings jwtSettings,
+    IClock clock,
+    ILogger<AuthService> logger) : IAuthService
+{
+    private static readonly TimeSpan RefreshTokenLifetime = TimeSpan.FromDays(7);
+
+    public async Task<Guid?> RegisterAsync(
+        RegisterRequest request,
+        CancellationToken cancellationToken)
+    {
+        var user = new User
+        {
+            Id = Guid.NewGuid(),
+            Email = NormalizeEmail(request.Email),
+            PasswordHash = BCrypt.Net.BCrypt.HashPassword(
+                request.Password,
+                workFactor: 12)
+        };
+
+        dbContext.Users.Add(user);
+
+        try
+        {
+            await dbContext.SaveChangesAsync(cancellationToken);
+            return user.Id;
+        }
+        catch (DbUpdateException exception)
+            when (exception.InnerException is SqliteException
+            {
+                SqliteErrorCode: 19,
+                SqliteExtendedErrorCode: 2067
+            })
+        {
+            return null;
+        }
+    }
+
+    public async Task<AuthTokenResponse?> LoginAsync(
+        LoginRequest request,
+        CancellationToken cancellationToken)
+    {
+        if (Encoding.UTF8.GetByteCount(request.Password) > 72)
+        {
+            return null;
+        }
+
+        var normalizedEmail = NormalizeEmail(request.Email);
+        var user = await dbContext.Users
+            .AsNoTracking()
+            .SingleOrDefaultAsync(
+                existingUser => existingUser.Email == normalizedEmail,
+                cancellationToken);
+
+        if (user is null
+            || !BCrypt.Net.BCrypt.Verify(request.Password, user.PasswordHash))
+        {
+            return null;
+        }
+
+        var now = clock.UtcNow;
+        var (rawToken, storedToken) = CreateRefreshToken(
+            user.Id,
+            Guid.NewGuid(),
+            now);
+
+        dbContext.RefreshTokens.Add(storedToken);
+        await dbContext.SaveChangesAsync(cancellationToken);
+
+        return CreateTokenResponse(user, rawToken, now);
+    }
+
+    public async Task<AuthTokenResponse?> RefreshAsync(
+        string refreshToken,
+        CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(refreshToken))
+        {
+            return null;
+        }
+
+        var tokenHash = HashRefreshToken(refreshToken);
+        await using var transaction =
+            await dbContext.Database.BeginTransactionAsync(cancellationToken);
+
+        var storedToken = await dbContext.RefreshTokens
+            .SingleOrDefaultAsync(
+                token => token.TokenHash == tokenHash, //check current refresh token with existing token
+                cancellationToken);
+        if (storedToken is null) //means new refresh token
+        {
+            await transaction.CommitAsync(cancellationToken); 
+            return null;
+        }
+
+        //founded refresh token in DB so reuse detected, revoke its entire family
+        var now = clock.UtcNow;
+        if (storedToken.RevokedAt.HasValue)
+        {
+            var reuseDetected = await RevokeReusedFamilyAsync( 
+                storedToken,
+                now,
+                cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+
+            if (reuseDetected)
+            {
+                LogRefreshTokenReuse(storedToken);
+            }
+
+            return null;
+        }
+
+        if (storedToken.ExpiresAt <= now)
+        {
+            await dbContext.RefreshTokens
+                .Where(token =>
+                    token.TokenHash == tokenHash
+                    && token.RevokedAt == null)
+                .ExecuteUpdateAsync(
+                    setters => setters.SetProperty(token => token.RevokedAt, now),
+                    cancellationToken);
+
+            await transaction.CommitAsync(cancellationToken);
+            return null;
+        }
+
+        var user = await dbContext.Users
+            .AsNoTracking()
+            .SingleOrDefaultAsync(
+                existingUser => existingUser.Id == storedToken.UserId,
+                cancellationToken);
+        if (user is null)
+        {
+            await transaction.CommitAsync(cancellationToken);
+            return null;
+        }
+
+        var (newRawToken, newStoredToken) = CreateRefreshToken(
+            storedToken.UserId,
+            storedToken.FamilyId,
+            now);
+        var updatedCount = await dbContext.RefreshTokens
+            .Where(token =>
+                token.TokenHash == tokenHash
+                && token.RevokedAt == null
+                && token.ExpiresAt > now)
+            .ExecuteUpdateAsync(
+                setters => setters
+                    .SetProperty(token => token.RevokedAt, now)
+                    .SetProperty(
+                        token => token.ReplacedByTokenHash,
+                        newStoredToken.TokenHash),
+                cancellationToken);
+
+        if (updatedCount == 0)
+        {
+            await dbContext.Entry(storedToken).ReloadAsync(cancellationToken);
+            var reuseDetected = await RevokeReusedFamilyAsync(
+                storedToken,
+                now,
+                cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+
+            if (reuseDetected)
+            {
+                LogRefreshTokenReuse(storedToken);
+            }
+
+            return null;
+        }
+
+        dbContext.RefreshTokens.Add(newStoredToken);
+        await dbContext.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+
+        return CreateTokenResponse(user, newRawToken, now);
+    }
+
+    public async Task LogoutAsync(
+        string refreshToken,
+        CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(refreshToken))
+        {
+            return;
+        }
+
+        var tokenHash = HashRefreshToken(refreshToken);
+        await using var transaction =
+            await dbContext.Database.BeginTransactionAsync(cancellationToken);
+
+        var storedToken = await dbContext.RefreshTokens
+            .SingleOrDefaultAsync(
+                token => token.TokenHash == tokenHash,
+                cancellationToken);
+        if (storedToken is null)
+        {
+            await transaction.CommitAsync(cancellationToken);
+            return;
+        }
+
+        if (!storedToken.RevokedAt.HasValue)
+        {
+            var now = clock.UtcNow;
+            var updatedCount = await dbContext.RefreshTokens
+                .Where(token =>
+                    token.TokenHash == tokenHash
+                    && token.RevokedAt == null)
+                .ExecuteUpdateAsync(
+                    setters => setters.SetProperty(
+                        token => token.RevokedAt,
+                        now),
+                    cancellationToken);
+
+            if (updatedCount == 0)
+            {
+                await dbContext.Entry(storedToken).ReloadAsync(cancellationToken);
+            }
+        }
+
+        var reuseDetected = await RevokeReusedFamilyAsync(
+            storedToken,
+            clock.UtcNow,
+            cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+
+        if (reuseDetected)
+        {
+            LogRefreshTokenReuse(storedToken);
+        }
+    }
+
+    private async Task<bool> RevokeReusedFamilyAsync(
+        RefreshToken storedToken,
+        DateTimeOffset now,
+        CancellationToken cancellationToken)
+    {
+        if (!storedToken.RevokedAt.HasValue
+            || storedToken.ReplacedByTokenHash is null)
+        {
+            return false;
+        }
+
+        await dbContext.RefreshTokens
+            .Where(token =>
+                token.FamilyId == storedToken.FamilyId
+                && token.RevokedAt == null)
+            .ExecuteUpdateAsync(
+                setters => setters.SetProperty(token => token.RevokedAt, now),
+                cancellationToken);
+
+        return true;
+    }
+
+    private void LogRefreshTokenReuse(RefreshToken storedToken)
+    {
+        logger.LogWarning(
+            "SECURITY EVENT: refresh-token reuse detected for user {UserId} in family {FamilyId}; the family was revoked.",
+            storedToken.UserId,
+            storedToken.FamilyId);
+    }
+
+    private AuthTokenResponse CreateTokenResponse(
+        User user,
+        string rawRefreshToken,
+        DateTimeOffset now)
+    {
+        // Every registered user may read and write quotes; admin is not grantable locally.
+        var claims = new[]
+        {
+            new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
+            new Claim(JwtRegisteredClaimNames.Email, user.Email),
+            new Claim(Permissions.ClaimType, Permissions.QuotesRead),
+            new Claim(Permissions.ClaimType, Permissions.QuotesWrite)
+        };
+        var signingCredentials = new SigningCredentials(
+            new SymmetricSecurityKey(jwtSettings.SigningKey),
+            SecurityAlgorithms.HmacSha256);
+        var jwt = new JwtSecurityToken(
+            issuer: jwtSettings.Issuer,
+            audience: jwtSettings.Audience,
+            claims: claims,
+            notBefore: now.UtcDateTime,
+            expires: now.AddSeconds(jwtSettings.AccessTokenSeconds).UtcDateTime,
+            signingCredentials: signingCredentials);
+        var accessToken = new JwtSecurityTokenHandler().WriteToken(jwt);
+
+        return new AuthTokenResponse(
+            accessToken,
+            rawRefreshToken,
+            jwtSettings.AccessTokenSeconds);
+    }
+
+    private static (string RawToken, RefreshToken StoredToken)
+        CreateRefreshToken(Guid userId, Guid familyId, DateTimeOffset now)
+    {
+        var rawToken = WebEncoders.Base64UrlEncode(
+            RandomNumberGenerator.GetBytes(64));
+        var storedToken = new RefreshToken
+        {
+            TokenHash = HashRefreshToken(rawToken),
+            UserId = userId,
+            FamilyId = familyId,
+            ExpiresAt = now.Add(RefreshTokenLifetime)
+        };
+
+        return (rawToken, storedToken);
+    }
+
+    private static string HashRefreshToken(string refreshToken) =>
+        Convert.ToHexString(
+            SHA256.HashData(Encoding.UTF8.GetBytes(refreshToken)));
+
+    private static string NormalizeEmail(string email) =>
+        email.Trim().ToLowerInvariant();
+}
