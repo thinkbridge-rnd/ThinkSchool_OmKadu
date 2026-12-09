@@ -9,7 +9,7 @@ Pieces without a badge have no CI yet.
 |-----|-------|----|
 | day-1 | piece-4 (Order API refactor) | [![Day-1 Piece-4 CI](https://github.com/omkadu8767/ThinkSchool-OmKadu/actions/workflows/day1-piece4-ci.yml/badge.svg?branch=main)](https://github.com/omkadu8767/ThinkSchool-OmKadu/actions/workflows/day1-piece4-ci.yml) |
 | day-3 | piece-3 | [![Day-3 Piece-3 CI](https://github.com/omkadu8767/ThinkSchool-OmKadu/actions/workflows/day3-piece3-ci.yml/badge.svg?branch=main)](https://github.com/omkadu8767/ThinkSchool-OmKadu/actions/workflows/day3-piece3-ci.yml) |
-| day-3 | piece-4 (unit tests) | [![Day-3 Piece-4 CI](https://github.com/thinkbridge-rnd/ThinkSchool_OmKadu/actions/workflows/day3-piece4-ci.yml/badge.svg?branch=main)](https://github.com/thinkbridge-rnd/ThinkSchool_OmKadu/actions/workflows/day3-piece4-ci.yml) |
+| day-3 | piece-5 (unit tests) | [![Day-3 Piece-5 CI](https://github.com/thinkbridge-rnd/ThinkSchool_OmKadu/actions/workflows/day3-piece5-ci.yml/badge.svg?branch=main)](https://github.com/thinkbridge-rnd/ThinkSchool_OmKadu/actions/workflows/day3-piece5-ci.yml) |
 
 <!--
 Adding CI for another piece (example: day-3 piece-4):
