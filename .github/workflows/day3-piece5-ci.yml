@@ -1,32 +1,32 @@
-name: Day-3 Piece-4 CI
+name: Day-3 Piece-5 CI
 
-# Runs ONLY when something inside day-3/Piece-4 (or this file) changes.
+# Runs ONLY when something inside day-3/Piece-5 (or this file) changes.
 on:
   push:
     branches: [main]
     paths:
-      - "day-3/Piece-4/**"
+      - "day-3/Piece-5/**"
       - ".github/workflows/day3-piece4-ci.yml"
   pull_request:
     paths:
-      - "day-3/Piece-4/**"
+      - "day-3/Piece-5/**"
       - ".github/workflows/day3-piece4-ci.yml"
 
 permissions:
   contents: read
 
 concurrency:
-  group: day3-piece4-${{ github.ref }}
+  group: day3-piece5-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   piece4-tests:
-    name: Piece-4 unit + integration tests
+    name: Piece-5 unit + integration tests
     runs-on: ubuntu-latest
 
     defaults:
       run:
-        working-directory: day-3/Piece-4
+        working-directory: day-3/Piece-5
 
     steps:
       - uses: actions/checkout@v4
@@ -56,4 +56,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: day3-piece4-test-results
-          path: day-3/Piece-4/test-results/*.trx
+          path: day-3/Piece-5/test-results/*.trx
