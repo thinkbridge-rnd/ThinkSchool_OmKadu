@@ -17,3 +17,17 @@ Adding CI for another piece (example: day-3 piece-4):
    (name, paths, working-directory, concurrency group, artifact name).
 3. Add a row to the table above, using the new file name in both badge URLs.
 -->
+
+## Authentication Testing
+
+The project includes tests for:
+- JWT authentication
+- Microsoft Entra ID authentication
+- Authorization policies
+- Claims-based authorization
+- Integration testing
+
+Run the tests using:
+
+```bash
+dotnet test
