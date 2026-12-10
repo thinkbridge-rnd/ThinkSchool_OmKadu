@@ -1,0 +1,103 @@
+name: Day-4 Piece-2 CI
+
+# Runs on every push to any branch, and on pull requests targeting main.
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: day4-piece2-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-test:
+    name: day4-piece2-build-test   # differs from Piece-1's "build-test" so the two required checks never clash
+    runs-on: ubuntu-latest   # has Docker, which Testcontainers (SQL Server) needs
+    timeout-minutes: 30
+
+    defaults:
+      run:
+        working-directory: day-4/Piece-2
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore
+        run: dotnet restore Quotes.Tests.Unit && dotnet restore Quotes.Tests.Integration
+
+      - name: Build
+        run: dotnet build Quotes.Tests.Unit --no-restore && dotnet build Quotes.Tests.Integration --no-restore
+
+      # Any failing test makes the step (and the job) fail. Generated code (migrations) is excluded
+      # by coverage.runsettings; hand-written code never is.
+      - name: Unit tests
+        run: >
+          dotnet test Quotes.Tests.Unit --no-build
+          --settings coverage.runsettings
+          --logger "trx;LogFileName=unit-results.trx"
+          --collect:"XPlat Code Coverage"
+          --results-directory TestResults/unit
+
+      - name: Integration tests
+        run: >
+          dotnet test Quotes.Tests.Integration --no-build
+          --settings coverage.runsettings
+          --logger "trx;LogFileName=integration-results.trx"
+          --collect:"XPlat Code Coverage"
+          --results-directory TestResults/integration
+
+      # Unit and integration runs each cover different lines, so merge them before judging.
+      - name: Merge coverage
+        run: |
+          dotnet tool install --global dotnet-reportgenerator-globaltool
+          reportgenerator \
+            "-reports:TestResults/**/coverage.cobertura.xml" \
+            "-targetdir:TestResults/merged" \
+            "-reporttypes:Cobertura;TextSummary;MarkdownSummaryGithub"
+          cat TestResults/merged/SummaryGithub.md >> "$GITHUB_STEP_SUMMARY"
+
+      # Fail the job if combined line coverage is under 80%, and list the least-covered files.
+      - name: Check coverage >= 80%
+        run: |
+          python3 - <<'PY'
+          import sys
+          import xml.etree.ElementTree as ET
+          root = ET.parse("TestResults/merged/Cobertura.xml").getroot()
+          rate = float(root.get("line-rate")) * 100
+          print(f"Combined line coverage: {rate:.1f}%")
+          files = {}
+          for cls in root.iter("class"):
+              lines = cls.findall("lines/line")
+              hit, total = files.get(cls.get("filename"), (0, 0))
+              files[cls.get("filename")] = (
+                  hit + sum(1 for l in lines if int(l.get("hits")) > 0), total + len(lines))
+          print("Least covered files:")
+          for name, (hit, total) in sorted(files.items(), key=lambda kv: kv[1][0] - kv[1][1])[:10]:
+              if total > hit:
+                  print(f"  {hit}/{total} lines  {name}")
+          if rate < 80:
+              sys.exit(f"Coverage {rate:.1f}% is below the 80% minimum")
+          PY
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: day-4/Piece-2/TestResults/**/*.trx
+
+      - name: Upload coverage
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: day-4/Piece-2/TestResults/merged/**

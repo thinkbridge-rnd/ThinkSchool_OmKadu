@@ -12,6 +12,7 @@ Pieces without a badge have no CI yet.
 | day-3 | piece-5 (unit tests) | [![Day-3 Piece-5 CI](https://github.com/thinkbridge-rnd/ThinkSchool_OmKadu/actions/workflows/day3-piece5-ci.yml/badge.svg?branch=main)](https://github.com/thinkbridge-rnd/ThinkSchool_OmKadu/actions/workflows/day3-piece5-ci.yml) |
 | day-3 | piece-7 (SQL Server + Testcontainers) | [![Day-3 Piece-7 CI](https://github.com/thinkbridge-rnd/ThinkSchool_OmKadu/actions/workflows/day3-piece7-ci.yml/badge.svg?branch=main)](https://github.com/thinkbridge-rnd/ThinkSchool_OmKadu/actions/workflows/day3-piece7-ci.yml) |
 | day-4 | piece-1 (CI + GitHub Actions) | [![Day-4 Piece-1 CI](https://github.com/thinkbridge-rnd/ThinkSchool_OmKadu/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/thinkbridge-rnd/ThinkSchool_OmKadu/actions/workflows/ci.yml) |
+| day-4 | piece-2 (80% coverage gate) | [![Day-4 Piece-2 CI](https://github.com/thinkbridge-rnd/ThinkSchool_OmKadu/actions/workflows/day4-piece2-ci.yml/badge.svg?branch=main)](https://github.com/thinkbridge-rnd/ThinkSchool_OmKadu/actions/workflows/day4-piece2-ci.yml) |
 
 <!--
 Adding CI for another piece (example: day-3 piece-4):
