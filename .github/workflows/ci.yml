@@ -1,0 +1,75 @@
+name: CI
+
+# Runs on every push to any branch, and on pull requests targeting main.
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-test:
+    name: build-test   # this exact name is what the branch protection rule requires
+    runs-on: ubuntu-latest   # has Docker, which Testcontainers (SQL Server) needs
+    timeout-minutes: 30
+
+    defaults:
+      run:
+        working-directory: day-4/Piece-1/Quotes.Tests.Integration
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore
+        run: dotnet restore
+
+      - name: Build
+        run: dotnet build --no-restore
+
+      # Any failing test makes this step (and the job) fail.
+      - name: Test
+        run: >
+          dotnet test --no-build
+          --logger "trx;LogFileName=test-results.trx"
+          --collect:"XPlat Code Coverage"
+          --results-directory TestResults
+
+      # Fail the job if line coverage is under 70%.
+      - name: Check coverage >= 70%
+        run: |
+          python3 - <<'PY'
+          import glob, sys
+          import xml.etree.ElementTree as ET
+          files = glob.glob("TestResults/**/coverage.cobertura.xml", recursive=True)
+          if not files:
+              sys.exit("No coverage report found")
+          rate = float(ET.parse(files[0]).getroot().get("line-rate")) * 100
+          print(f"Line coverage: {rate:.1f}%")
+          if rate < 70:
+              sys.exit(f"Coverage {rate:.1f}% is below the 70% minimum")
+          PY
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: day-4/Piece-1/Quotes.Tests.Integration/TestResults/**/*.trx
+
+      - name: Upload coverage
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: day-4/Piece-1/Quotes.Tests.Integration/TestResults/**/coverage.cobertura.xml
