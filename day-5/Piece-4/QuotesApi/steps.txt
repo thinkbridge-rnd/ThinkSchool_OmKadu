@@ -1,0 +1,8 @@
+get the access token using
+az account get-access-token --tenant 95e2f86f-6b50-449b-aadf-3a18edcea8d8 --resource api://fd5771ac-1b1f-436f-a2d4-969c8da1d7b6 --query accessToken -o tsv
+
+we have protected the post and delete routes so this bearer token will be needed for this routes only
+
+if 200 Ok means the token was valid and issue by entra id and user was login was entra id
+
+if
