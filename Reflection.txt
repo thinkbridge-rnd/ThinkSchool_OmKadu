@@ -1,0 +1,13 @@
+1. What part of this week did AI accelerate the most? 
+Ans: I think AI accelerated my work in writing the unit and integration tests in day 3, also in EF migration, there were few bugs which I was unable to catch, AI helped me to debug it. Also, in my QuotesApi project, when we delete a quote, we set its flag= delete, we dont remove it, so that time i got to know its not sufficient, we need to set the flag as well as remove that qeuery from the our results using  modelBuilder.Entity<Quote>()
+            .HasQueryFilter(q => !q.IsDeleted);
+Also, some .Net topics like Entity, value objects, etc where explained by AI in simple words and with proper real world example. For CI task which involved using git actions, AI help me to explain how ci.yml file is written, what each term in that file resembles.
+
+2. Where did AI suggest something subtly wrong? How did you catch it?
+Ans: In my day 5 deployment task, in piece 3 I made a resource group and made a container env for it and again in piece 4, I installed azd and it again creates resource group and container env. So at first only I asked AI can we use the existing things so that redundancy is less and resources can be used again and my decision was proved right when I got to know that for new subscribers, we can't create more than 1 resource groups. so this is what something AI suggested wrong. 
+
+3. What competency from the week's list do you feel weakest in? What's your plan to shore it up before Week 2?
+Ans: I think this .net framework is new to me so I am week in its deep concepts. Some backend concepts which are common for all framework are known to me like auth,jwt working,RBAC,authorization etc. Also I saw .net have very new new things for a specific work which is hard for me to remember. Before week 2, my plan is to be get better hands on the .Net and C# to shore it up.
+
+4. What surprised you about the pace
+Ans: According to me, pace is little fast. Means for some initial tasks(1-2) it was good but after that, task were taking time and pressure was increased due to deadline. Though we can use AI but lastly some pieces used to be understood and some pieces were unknown to us. But it was good that out of 7 Piece atleast 1-2 were easy and can be done fast like mcq, configs, outputs etc.
