@@ -22,9 +22,9 @@ public static class CollectionEndpoints
                     request.OwnerId
                 );
 
-                await repository.AddAsync(collection);
+                await repository.AddAsync(collection); //returns success
 
-                return Results.Created(
+                return Results.Created( //return 201
                     $"/api/collections/{collection.Id}",
                     new
                     {

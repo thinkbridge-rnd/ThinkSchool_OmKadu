@@ -21,13 +21,13 @@ public sealed class QuoteOwnerOrAdminHandler
         QuoteOwnerOrAdminRequirement requirement,
         Quote quote)
     {
-        if (context.User.HasClaim(Permissions.ClaimType, Permissions.QuotesAdmin))
+        if (context.User.HasClaim(Permissions.ClaimType, Permissions.QuotesAdmin)) //if admin then allow to delete
         {
             context.Succeed(requirement);
             return Task.CompletedTask;
         }
 
-        var userId = context.User.GetUserId();
+        var userId = context.User.GetUserId(); // is userId==quote.OwnerId then allow to delte
         if (userId is not null
             && quote.OwnerId is not null
             && string.Equals(quote.OwnerId, userId, StringComparison.OrdinalIgnoreCase))

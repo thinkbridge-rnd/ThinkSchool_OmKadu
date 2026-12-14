@@ -56,7 +56,7 @@ public static class QuoteEndpointExtensions
             IQuoteRepository repository,// interface for routes
             CancellationToken cancellationToken) =>
         {
-            Thread.Sleep(1500);
+            Thread.Sleep(1500); // intentional slow ops
             var errors = new Dictionary<string, string[]>();
 
             var validationResults = new List<ValidationResult>();
