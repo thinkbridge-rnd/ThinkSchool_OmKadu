@@ -1,8 +1,7 @@
--- Run in the SQL Server extension against QuotesDb_Day7.
 -- Part 1 seeds sample data (safe to re-run: it skips quotes that already exist).
 -- Part 2 is the author report: count + most recent quote per author, using CTEs.
 
--- ===== Part 1: seed =====
+-- ===== Part 1: seed, adding data in authors and quotes table =====
 DECLARE @seed TABLE (Author nvarchar(100), [Text] nvarchar(500), CreatedAt datetime2);
 INSERT INTO @seed VALUES
  ('Mark Twain',      'The secret of getting ahead is getting started.',            '2026-01-05T09:00:00'),
@@ -39,16 +38,21 @@ JOIN Authors a ON a.Name = s.Author
 WHERE NOT EXISTS (SELECT 1 FROM Quotes q WHERE q.AuthorId = a.Id AND q.[Text] = s.[Text]);
 
 -- ===== Part 2: author + quote count + most recent quote =====
+-- getting count of quotes per author
 WITH QuoteCounts AS (
     SELECT AuthorId, COUNT(*) AS QuoteCount
     FROM Quotes
     GROUP BY AuthorId
 ),
+
+-- ranking th top quote by specific author and giving it rn=1
 RankedQuotes AS (
     SELECT Id, AuthorId, [Text], CreatedAt,
            ROW_NUMBER() OVER (PARTITION BY AuthorId ORDER BY CreatedAt DESC, Id DESC) AS rn
     FROM Quotes
 )
+
+-- filtering top 10 author with most recent quote sorted by quoteCount and author
 SELECT TOP 10
        a.Id            AS AuthorId,
        a.Name          AS Author,
