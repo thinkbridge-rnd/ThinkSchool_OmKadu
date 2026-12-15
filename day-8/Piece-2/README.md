@@ -52,6 +52,11 @@ That is about 20x fewer page reads for the same query and the same result rows.
 In the actual plan, click the Index Seek on the new index: its **Output List** shows `AuthorId`, `Text` and `CreatedAt`
 all coming from the index itself. In the "before" plan the Key Lookup operator lists `Text` and `CreatedAt` as its output instead.
 
+# Screenshots of Actual Plan
+1. <b>Before</b>
+![beforeimage](https://raw.githubusercontent.com/thinkbridge-rnd/ThinkSchool_OmKadu/main/day-8/Piece-2/before.png)
+2. <b>After</b>
+![afterimage](https://raw.githubusercontent.com/thinkbridge-rnd/ThinkSchool_OmKadu/main/day-8/Piece-2/after.png   )
 ## Trade-offs
 
 - The covering index stores `[Text]` and `CreatedAt` a second time, so it is bigger (see `04-index-size.sql`).
