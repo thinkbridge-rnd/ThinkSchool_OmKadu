@@ -57,6 +57,6 @@ all coming from the index itself. In the "before" plan the Key Lookup operator l
 - The covering index stores `[Text]` and `CreatedAt` a second time, so it is bigger (see `04-index-size.sql`).
 - Every insert, update or delete on those columns must now also update this index.
 - Cover your hottest queries, and keep INCLUDE lists short. Do not include every column.
-- Once the covering index exists, the key-only `IX_QuotesD8_AuthorId` is redundant. In a real system replace it using
+- Once the covering index exists, the key-only `IX_QuotesD8_AuthorId` is redundant. In a real system we will replace it using
   `WITH (DROP_EXISTING = ON)` (shown as a comment in `02`). Both are kept here only so the comparison can be repeated.
 
