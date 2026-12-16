@@ -12,4 +12,4 @@ Transaction (Process ID 61) was deadlocked on lock resources with another proces
 ```
 
 # Victim Message Image
-![Victim Message Image](https://raw.githubusercontent.com/thinkbridge-rnd/ThinkSchool_OmKadu/main/day-9/Piece-2/vicimg.png)
+![Victim Message Image](https://raw.githubusercontent.com/thinkbridge-rnd/ThinkSchool_OmKadu/main/day-9/Piece-2/image.png)
