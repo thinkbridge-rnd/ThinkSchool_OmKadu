@@ -19,7 +19,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\OrderApi\OrderApi.csproj" />
+    <ProjectReference Include="..\..\Piece-4\OrderRefactor\OrderApi\OrderApi.csproj" />
   </ItemGroup>
 
 </Project>

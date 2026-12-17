@@ -31,12 +31,12 @@ public class ExceptionHandlingMiddleware
                 context.Request.Method,
                 context.Request.Path);
 
-            if (context.Response.HasStarted)
+            if (context.Response.HasStarted)//if request has started then we cant do anything about response
             {
                 throw;
             }
 
-            context.Response.Clear();
+            context.Response.Clear(); //if not then clear partial response which occur before exception
             context.Response.StatusCode =
                 StatusCodes.Status500InternalServerError;
 

@@ -45,7 +45,7 @@ public static class QuoteEndpointExtensions
 
         // POST: Create a quote
         group.MapPost("/", async (
-            CreateQuoteRequest request, //middleware to check rules for context
+            CreateQuoteRequest request, //DTO middleware to check rules for context
             IQuoteRepository repository,// interface for routes
             CancellationToken cancellationToken) =>
         {

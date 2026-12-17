@@ -43,14 +43,14 @@ public class QuotesDbContext : DbContext
 
                 item.Property(i => i.QuoteId)
                     .IsRequired()
-                    .ValueGeneratedNever();
+                    .ValueGeneratedNever(); //stops EF from treating the int key as an identity column.
 
                 item.Property(i => i.AddedAt)
                     .IsRequired();
             });
 
             entity.Navigation(c => c.Items)
-                .UsePropertyAccessMode(PropertyAccessMode.Field);
+                .UsePropertyAccessMode(PropertyAccessMode.Field);//makes EF fill the private _items field directly 
         });
     }
 }
