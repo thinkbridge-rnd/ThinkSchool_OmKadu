@@ -145,7 +145,7 @@ WHERE AuthorId = 50;
 
 SET STATISTICS XML OFF;
 ```
-![plan](https://raw.githubusercontent.com/thinkbridge-rnd/ThinkSchool_OmKadu/main/day-11/Piece-1/plan.png)
+![plan](https://raw.githubusercontent.com/thinkbridge-rnd/ThinkSchool_OmKadu/main/day-11/Piece-1/QuotesApi/Plan.png)
 
 Without the AuthorId index, SQL Server may perform a Clustered Index Scan instead of an Index Seek.
 
