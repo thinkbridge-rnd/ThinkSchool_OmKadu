@@ -29,6 +29,12 @@ Created a non-clustered index on AuthorId to improve quote retrieval.
 CREATE NONCLUSTERED INDEX IX_Quotes_AuthorId
 ON dbo.Quotes(AuthorId);
 ```
+or **Covering Index**
+```sql
+CREATE NONCLUSTERED INDEX IX_Quotes_AuthorId
+    ON dbo.Quotes(AuthorId)
+    INCLUDE(CreatedAt, [Text], OwnerId) WITH (DROP_EXISTING = ON);
+```
 
 ## 3. Execution plan
 
