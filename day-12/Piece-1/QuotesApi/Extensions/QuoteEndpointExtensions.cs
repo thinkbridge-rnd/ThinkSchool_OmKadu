@@ -38,18 +38,18 @@ public static class QuoteEndpointExtensions
         })
        .RequireAuthorization(Policies.CanWriteQuotes);
 
-        //cQRS Endpoint(Get Query)
+        //CQRS Endpoint(Get Query)
         group.MapGet("/cqrs/quotes", async (
-    ISender sender,
-    CancellationToken ct) =>
-{
-    
-        var result = await sender.Send(
-            new GetQuotesQuery(), ct);
+        ISender sender,
+        CancellationToken ct) =>
+    {
+        
+            var result = await sender.Send(
+                new GetQuotesQuery(), ct);
 
-        return Results.Ok(result);
-   
-});
+            return Results.Ok(result);
+    
+    });
 
 
 
