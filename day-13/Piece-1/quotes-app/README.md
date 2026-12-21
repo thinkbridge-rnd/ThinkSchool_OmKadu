@@ -2,6 +2,15 @@
 
 This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.34.
 
+# Flow
+1. main.ts bootstraps App with appConfig. That config adds provideHttpClient() and nothing zone-related.
+2. App renders <app-quotes />.
+3. The Quotes constructor registers the effect() and calls load().
+4. load() sets status to loading and calls the service. The service returns an Observable, which is lazy and does nothing until .subscribe().
+5. On success, quotes.set(data) and status.set('success'). The error callback sets status to 'error'.
+6. Typing in the search box calls search.set(...). filteredQuotes (computed) recalculates, and the template and the effect both react.
+7. @switch picks the loading, error or success view. @for ... track quote.id renders the cards, and @empty covers both an empty list and a search with no match.
+
 ## Development server
 
 To start a local development server, run:
