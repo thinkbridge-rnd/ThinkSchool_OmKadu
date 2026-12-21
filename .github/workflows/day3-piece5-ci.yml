@@ -6,11 +6,11 @@ on:
     branches: [main]
     paths:
       - "day-3/Piece-5/**"
-      - ".github/workflows/day3-piece4-ci.yml"
+      - ".github/workflows/day3-piece5-ci.yml"
   pull_request:
     paths:
       - "day-3/Piece-5/**"
-      - ".github/workflows/day3-piece4-ci.yml"
+      - ".github/workflows/day3-piece5-ci.yml"
 
 permissions:
   contents: read
@@ -20,7 +20,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  piece4-tests:
+  piece5-tests:
     name: Piece-5 unit + integration tests
     runs-on: ubuntu-latest
 
@@ -55,5 +55,5 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: day3-piece4-test-results
+          name: day3-piece5-test-results
           path: day-3/Piece-5/test-results/*.trx
