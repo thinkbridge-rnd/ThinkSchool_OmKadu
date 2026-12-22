@@ -1,0 +1,185 @@
+<main class="page">
+
+  @if (!auth.isLoggedIn()) {
+  <app-auth-form />
+  } @else {
+
+  <header class="header">
+    <div>
+      <h1>All Quotes</h1>
+      <p class="subtitle">
+        Discover, explore and find your inspiration.
+      </p>
+    </div>
+
+    <button class="primary-btn" type="button" (click)="load()" [disabled]="status() === 'loading'">
+      Refresh
+    </button>
+  </header>
+
+  <app-create-quote-signal (created)="load()" />
+
+  <div class="toolbar">
+    <input #box type="search" placeholder="Search by author or quote text..." aria-label="Search quotes"
+      [value]="search()" (input)="onSearch(box.value)" />
+  </div>
+
+  <div class="layout" [class.with-detail]="detailStatus() !== 'idle'">
+
+  <section class="list-column">
+
+  @switch (status()) {
+
+  @case ('loading') {
+  <div class="message" role="status">
+    Loading quotes...
+  </div>
+  }
+
+  @case ('error') {
+  <div class="message error" role="alert">
+    <p>Could not load quotes.</p>
+    <p>Please check if the API is running.</p>
+
+    <button type="button" (click)="load()">
+      Try again
+    </button>
+  </div>
+  }
+
+  @case ('success') {
+
+  <div class="summary">
+    <p class="counts">
+      Showing
+      <strong>{{ filteredQuotes().length }}</strong>
+      of {{ quotes().length }} quotes on this page
+    </p>
+
+    <span class="page-label">
+      Page {{ page() }}
+    </span>
+  </div>
+
+  <ul class="list">
+
+    @for (quote of filteredQuotes(); track quote.id) {
+
+    <li class="card" [class.selected]="quote.id === selectedId()">
+
+      <span class="quote-mark" aria-hidden="true">
+        “
+      </span>
+
+      <p class="text">{{ quote.text }}</p>
+
+      <div class="author-row">
+        <span class="avatar" aria-hidden="true">
+          {{ quote.author.charAt(0).toUpperCase() }}
+        </span>
+
+        <p class="author">{{ quote.author }}</p>
+
+        <button type="button" class="detail-btn" (click)="viewDetails(quote.id)">
+          View Details
+        </button>
+      </div>
+
+    </li>
+
+    } @empty {
+
+    <li class="message">
+
+      @if (quotes().length === 0) {
+      <h3>No quotes yet</h3>
+      <p>There are no quotes on this page.</p>
+      } @else {
+      <h3>No matching quotes</h3>
+      <p>No quotes match "{{ search() }}".</p>
+
+      <button type="button" (click)="onSearch('')">
+        Clear search
+      </button>
+      }
+
+    </li>
+    }
+
+  </ul>
+
+  <nav class="pager" aria-label="Quote pagination">
+
+    <button type="button" (click)="goToPage(page() - 1)" [disabled]="page() === 1">
+      ← Previous
+    </button>
+
+    <span>Page {{ page() }}</span>
+
+    <button type="button" (click)="goToPage(page() + 1)" [disabled]="!hasNext()">
+      Next →
+    </button>
+
+  </nav>
+
+  }
+  }
+
+  </section>
+
+  @if (detailStatus() !== 'idle') {
+  <aside class="detail" aria-label="Quote details">
+
+    <div class="detail-header">
+      <h2>Quote details</h2>
+      <button type="button" (click)="closeDetails()">Close</button>
+    </div>
+
+    @switch (detailStatus()) {
+
+    @case ('loading') {
+    <p class="detail-message" role="status">Loading details...</p>
+    }
+
+    @case ('error') {
+    <div class="detail-message error" role="alert">
+      <p>Could not load this quote. It may have been deleted.</p>
+      <button type="button" (click)="viewDetails(selectedId()!)">Try again</button>
+    </div>
+    }
+
+    @case ('success') {
+    @if (detail(); as quote) {
+    <dl class="fields">
+      <dt>ID</dt>
+      <dd>{{ quote.id }}</dd>
+
+      <dt>Author</dt>
+      <dd>{{ quote.author }}</dd>
+
+      <dt>Quote</dt>
+      <dd>{{ quote.text }}</dd>
+
+      <!-- createdAt has no "Z", so the pipe shows the stored UTC clock time as-is -->
+      <dt>Created (UTC)</dt>
+      <dd>{{ quote.createdAt | date: 'medium' }}</dd>
+
+      @if (quote.ownerId) {
+      <dt>Owner ID</dt>
+      <dd class="mono">{{ quote.ownerId }}</dd>
+      }
+    </dl>
+    }
+    }
+
+    }
+
+  </aside>
+  }
+
+  </div>
+
+
+  }
+
+</main>
