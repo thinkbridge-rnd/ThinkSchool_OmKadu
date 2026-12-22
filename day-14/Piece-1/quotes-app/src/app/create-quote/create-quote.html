@@ -1,0 +1,55 @@
+<section class="create" aria-labelledby="create-heading">
+  <h2 id="create-heading">Create a Quote</h2>
+
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+
+    <div class="field">
+      <label for="author">Author <span class="required">(required)</span></label>
+      <input id="author" type="text" formControlName="author" autocomplete="off" required
+        #authorInput
+        [attr.aria-invalid]="authorError() ? 'true' : null"
+        [attr.aria-describedby]="authorError() ? 'author-hint author-error' : 'author-hint'" />
+      <p id="author-hint" class="hint">{{ limits.authorMin }} to {{ limits.authorMax }} characters.</p>
+      @if (authorError(); as message) {
+      <p id="author-error" class="field-error">
+        <span aria-hidden="true">⚠</span> {{ message }}
+      </p>
+      }
+    </div>
+
+    <div class="field">
+      <label for="text">Quote text <span class="required">(required)</span></label>
+      <textarea id="text" rows="4" formControlName="text" required
+        #textInput
+        [attr.aria-invalid]="textError() ? 'true' : null"
+        [attr.aria-describedby]="textError() ? 'text-hint text-error' : 'text-hint'"></textarea>
+      <p id="text-hint" class="hint">{{ limits.textMin }} to {{ limits.textMax }} characters.</p>
+      @if (textError(); as message) {
+      <p id="text-error" class="field-error">
+        <span aria-hidden="true">⚠</span> {{ message }}
+      </p>
+      }
+    </div>
+
+    <!-- aria-disabled (not disabled) keeps keyboard focus on the button while saving;
+         submit() ignores clicks during that time. -->
+    <button type="submit" class="primary-btn" [attr.aria-disabled]="submitting()">
+      Create Quote
+    </button>
+  </form>
+
+  <!-- Always in the page, so screen readers announce text changes inside it. -->
+  <p class="status" role="status">
+    @if (submitting()) {
+    Saving your quote...
+    } @else if (success()) {
+    Quote created successfully.
+    }
+  </p>
+
+  @if (serverError(); as message) {
+  <p class="server-error" role="alert">
+    <span aria-hidden="true">⚠</span> {{ message }}
+  </p>
+  }
+</section>
