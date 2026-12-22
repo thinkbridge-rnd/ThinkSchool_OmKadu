@@ -1,0 +1,52 @@
+<section class="login" aria-labelledby="auth-heading">
+
+  <h2 id="auth-heading">{{ isRegister() ? 'Create an account' : 'Sign in' }}</h2>
+  <p class="intro">
+    {{ isRegister() ? 'Register to see and create quotes.' : 'Sign in to see and create quotes.' }}
+  </p>
+
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+
+    <div class="field">
+      <label for="email">Email <span class="required">(required)</span></label>
+      <input id="email" type="email" formControlName="email" autocomplete="username" required #emailInput
+        [attr.aria-invalid]="emailError() ? 'true' : null"
+        [attr.aria-describedby]="emailError() ? 'email-error' : null" />
+      @if (emailError(); as message) {
+      <p id="email-error" class="field-error"><span aria-hidden="true">⚠</span> {{ message }}</p>
+      }
+    </div>
+
+    <div class="field">
+      <label for="password">Password <span class="required">(required)</span></label>
+      <input id="password" type="password" formControlName="password" required #passwordInput
+        [attr.autocomplete]="isRegister() ? 'new-password' : 'current-password'"
+        [attr.aria-invalid]="passwordError() ? 'true' : null"
+        [attr.aria-describedby]="passwordDescribedBy()" />
+      @if (isRegister()) {
+      <p id="password-hint" class="hint">{{ passwordMin }} to {{ passwordMax }} characters.</p>
+      }
+      @if (passwordError(); as message) {
+      <p id="password-error" class="field-error"><span aria-hidden="true">⚠</span> {{ message }}</p>
+      }
+    </div>
+
+    <div class="actions">
+      <button type="submit" class="primary-btn" [attr.aria-disabled]="submitting()">
+        {{ isRegister() ? 'Register' : 'Sign in' }}
+      </button>
+      <!-- Same button element in both modes, so keyboard focus stays on it after a switch. -->
+      <button type="button" class="secondary-btn" (click)="toggleMode()">
+        {{ isRegister() ? 'Back to sign in' : 'Register' }}
+      </button>
+    </div>
+  </form>
+
+  <p class="status" role="status">
+    @if (submitting()) { {{ isRegister() ? 'Creating your account...' : 'Signing in...' }} }
+  </p>
+
+  @if (error(); as message) {
+  <p class="server-error" role="alert"><span aria-hidden="true">⚠</span> {{ message }}</p>
+  }
+</section>
