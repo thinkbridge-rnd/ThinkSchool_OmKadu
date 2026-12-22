@@ -35,3 +35,10 @@ Run the tests using:
 
 ```bash
 dotnet test
+
+#Login for Entra ID(kaduom444@gmail.com)
+```bash
+az logout
+az account clear
+az login --tenant <tenant-id-or-domain> --allow-no-subscriptions
+az account get-access-token --resource https://graph.microsoft.com --query accessToken -o tsv

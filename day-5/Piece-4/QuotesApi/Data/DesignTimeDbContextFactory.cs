@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore.Design;
 
 namespace QuotesApi.Data;
 
+// reads the connection string from ConnectionStrings__DefaultConnection, so dotnet ef database update can target Azure SQL
 public sealed class DesignTimeDbContextFactory
     : IDesignTimeDbContextFactory<QuotesDbContext>
 {

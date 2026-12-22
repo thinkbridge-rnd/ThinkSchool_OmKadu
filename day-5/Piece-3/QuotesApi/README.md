@@ -5,5 +5,5 @@ az group create -n thinkschool-rg -l centralindia
 
 # Command for creating environment:
 ```powershell
-az containerapp env create -n thinkschool-env -g thinkschool-rg -l
+az containerapp env create -n thinkschool-env -g thinkschool-rg -l centralindia
 ```
