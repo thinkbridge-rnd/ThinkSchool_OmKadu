@@ -1,0 +1,31 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, sans-serif;
+  background: #f4f6fa;
+  color: #1e293b;
+}
+
+button,
+input {
+  font-family: inherit;
+}
+
+/* View Transitions: the browser's default is a cross-fade between the old and new page.
+   We only set how long it takes. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 250ms;
+}
+
+/* Users who asked their system for less motion get an instant page change. */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

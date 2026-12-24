@@ -1,0 +1,23 @@
+<div class="toasts">
+  <!-- Both regions are always on the page, so screen readers announce what appears in them.
+       status = polite (waits its turn), alert = announced immediately. -->
+  <div class="region" role="status" aria-atomic="false">
+    @for (toast of successes(); track toast.id) {
+    <div class="toast success">
+      <span aria-hidden="true">✓</span>
+      <p>{{ toast.message }}</p>
+      <button type="button" aria-label="Dismiss notification" (click)="dismiss(toast.id)">×</button>
+    </div>
+    }
+  </div>
+
+  <div class="region" role="alert" aria-atomic="false">
+    @for (toast of errors(); track toast.id) {
+    <div class="toast error">
+      <span aria-hidden="true">⚠</span>
+      <p>{{ toast.message }}</p>
+      <button type="button" aria-label="Dismiss notification" (click)="dismiss(toast.id)">×</button>
+    </div>
+    }
+  </div>
+</div>

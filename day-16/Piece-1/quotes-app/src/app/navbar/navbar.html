@@ -1,0 +1,12 @@
+<header class="navbar">
+  <nav class="bar" aria-label="Main">
+    <a class="brand" routerLink="/quotes">Quotes App</a>
+
+    @if (auth.isLoggedIn()) {
+    <button type="button" (click)="signOut()">Sign out</button>
+    } @else {
+    <!-- Goes to /login (and switches back from the register form). -->
+    <a class="primary-btn" routerLink="/login" (click)="auth.mode.set('login')">Sign in</a>
+    }
+  </nav>
+</header>
