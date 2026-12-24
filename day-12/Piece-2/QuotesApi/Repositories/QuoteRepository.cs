@@ -95,7 +95,7 @@ public class QuoteRepository : IQuoteRepository
         return await _context.Quotes
             .AsNoTracking()
             .Include(q => q.Author) // INNER JOIN Authors
-            .OrderBy(q => q.Id)
+            .OrderByDescending(q => q.Id)
             .Skip((page - 1) * size)
             .Take(size)
             .ToListAsync(cancellationToken);
