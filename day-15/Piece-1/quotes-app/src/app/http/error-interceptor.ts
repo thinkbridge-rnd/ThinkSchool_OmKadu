@@ -6,7 +6,7 @@ import { AppError, ProblemDetails } from './app-error';
 function friendlyMessage(status: number): string {
   switch (status) {
     case 0:
-      return 'Cannot reach the server. Please check your connection and that the API is running.';
+      return 'Cannot reach the server. Please check your connection and that the backend is running.';
     case 400:
       return 'Some of the information you entered is not valid.';
     case 401:
