@@ -1,0 +1,16 @@
+.page {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 40px 20px;
+  text-align: center;
+  color: #64748b;
+}
+
+h1 {
+  color: #172033;
+}
+
+a {
+  color: #4f46e5;
+  font-weight: 600;
+}

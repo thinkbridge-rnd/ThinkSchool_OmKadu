@@ -1,0 +1,79 @@
+.toasts {
+  position: fixed;
+  right: 16px;
+  top: 72px; /* just below the navbar, so the Sign out button stays clickable */
+  z-index: 10;
+  width: min(360px, calc(100vw - 32px));
+  pointer-events: none; /* the empty area must not block clicks on the page */
+}
+
+.region {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.region:not(:empty) {
+  margin-top: 8px;
+}
+
+.toast {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid;
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+  font-size: 14px;
+  font-weight: 600;
+  pointer-events: auto;
+  animation: slide-in 200ms ease-out;
+}
+
+.toast p {
+  flex: 1;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.success {
+  background: #f0fdf4;
+  border-color: #86efac;
+  color: #166534;
+}
+
+.error {
+  background: #fff5f5;
+  border-color: #fecaca;
+  color: #b91c1c;
+}
+
+button {
+  padding: 0 4px;
+  font: inherit;
+  font-size: 18px;
+  line-height: 1;
+  color: inherit;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+button:focus-visible {
+  outline: 2px solid #4f46e5;
+  outline-offset: 2px;
+}
+
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    animation: none;
+  }
+}
