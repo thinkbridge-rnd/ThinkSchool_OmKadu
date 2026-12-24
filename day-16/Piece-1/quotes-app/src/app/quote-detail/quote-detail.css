@@ -1,0 +1,89 @@
+.page {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 40px 20px;
+}
+
+.back {
+  display: inline-block;
+  margin-bottom: 16px;
+  color: #4f46e5;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.back:hover {
+  text-decoration: underline;
+}
+
+.back:focus-visible,
+button:focus-visible {
+  outline: 2px solid #4f46e5;
+  outline-offset: 3px;
+}
+
+.detail {
+  padding: 24px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #fff;
+}
+
+h1 {
+  margin: 0 0 16px;
+  font-size: 22px;
+  color: #172033;
+}
+
+.message {
+  margin: 0;
+  padding: 24px 12px;
+  text-align: center;
+  border: 1px dashed #cbd5e1;
+  border-radius: 8px;
+  color: #64748b;
+}
+
+.message p {
+  margin: 0 0 12px;
+}
+
+.error {
+  background: #fff5f5;
+  border-color: #fecaca;
+  color: #b91c1c;
+}
+
+button {
+  padding: 10px 18px;
+  font: inherit;
+  font-size: 14px;
+  color: #475569;
+  border: 1px solid #dce1e9;
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.fields {
+  margin: 0;
+}
+
+.fields dt {
+  margin-top: 14px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: #64748b;
+}
+
+.fields dd {
+  margin: 4px 0 0;
+  color: #1e293b;
+  overflow-wrap: anywhere;
+}
+
+.mono {
+  font-family: monospace;
+  font-size: 13px;
+}
