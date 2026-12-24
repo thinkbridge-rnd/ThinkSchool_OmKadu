@@ -1,0 +1,56 @@
+<main class="page">
+
+  <a class="back" routerLink="/quotes">← Back to Quotes</a>
+
+  <article class="detail">
+    <h1>Quote details</h1>
+
+    @switch (status()) {
+
+    @case ('loading') {
+    <p class="message" role="status">Loading details...</p>
+    }
+
+    @case ('invalid') {
+    <p class="message" role="alert">That is not a valid quote id.</p>
+    }
+
+    @case ('not-found') {
+    <p class="message" role="alert">Quote not found. It may have been deleted.</p>
+    }
+
+    @case ('error') {
+    <div class="message error" role="alert">
+      <p>{{ errorMessage() }}</p>
+      <button type="button" (click)="retry()">Try again</button>
+    </div>
+    }
+
+    @case ('success') {
+    @if (quote(); as q) {
+    <dl class="fields">
+      <dt>ID</dt>
+      <dd>{{ q.id }}</dd>
+
+      <dt>Author</dt>
+      <dd>{{ q.author }}</dd>
+
+      <dt>Quote</dt>
+      <dd>{{ q.text }}</dd>
+
+      <!-- createdAt has no "Z", so the pipe shows the stored UTC clock time as-is -->
+      <dt>Created (UTC)</dt>
+      <dd>{{ q.createdAt | date: 'medium' }}</dd>
+
+      @if (q.ownerId) {
+      <dt>Owner ID</dt>
+      <dd class="mono">{{ q.ownerId }}</dd>
+      }
+    </dl>
+    }
+    }
+
+    }
+  </article>
+
+</main>
